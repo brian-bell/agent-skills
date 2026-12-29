@@ -33,7 +33,6 @@ The root common catalog contains these names:
 - `grill-me`
 - `improve-codebase-architecture`
 - `improve-docs`
-- `last30days`
 - `review-loop`
 - `ship`
 - `system-map`

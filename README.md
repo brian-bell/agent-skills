@@ -34,8 +34,6 @@ The root `skills/` directory contains:
   Find architectural deepening and refactoring opportunities.
 - [`improve-docs`](skills/improve-docs/SKILL.md) - Trim, consolidate, and
   strengthen project documentation.
-- [`last30days`](skills/last30days/SKILL.md) - Research recent discussion and
-  engagement across social, developer, and web sources.
 - [`review-loop`](skills/review-loop/SKILL.md) - Iterate through worker and
   reviewer quality loops.
 - [`ship`](skills/ship/SKILL.md) - Commit, push, and open or reuse a pull
