@@ -36,11 +36,11 @@ The root common catalog contains these names:
 - `last30days`
 - `review-loop`
 - `ship`
-- `slice-issues`
 - `system-map`
 - `tdd`
 - `tui-design`
 - `unslop`
+- `vertical-slices`
 
 Both experimental runtime catalogs contain these names:
 

@@ -40,8 +40,6 @@ The root `skills/` directory contains:
   reviewer quality loops.
 - [`ship`](skills/ship/SKILL.md) - Commit, push, and open or reuse a pull
   request.
-- [`slice-issues`](skills/slice-issues/SKILL.md) - Break large work items into
-  tracer-bullet vertical slices.
 - [`system-map`](skills/system-map/SKILL.md) - Build an interactive isometric
   system map of a repository as a published HTML artifact. Written for Claude
   Code; see `AGENTS.md` for the exception.
@@ -51,6 +49,8 @@ The root `skills/` directory contains:
   visual prototype via tmux capture-pane loops.
 - [`unslop`](skills/unslop/SKILL.md) - Cut AI tells from writing and add human
   voice.
+- [`vertical-slices`](skills/vertical-slices/SKILL.md) - Break work into small,
+  independently verifiable slices and identify dependencies.
 
 The common first-party packages are portable across Codex and Claude Code;
 adapted and curated third-party packages retain their provenance. See the
