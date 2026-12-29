@@ -1,6 +1,8 @@
 ---
 name: feature-review
-description: Run a read-only feature acceptance review. Usage - $feature-review <PR number or feature name> [focus]. Examples - $feature-review #42, $feature-review scanner, $feature-review #15 safety,quality
+description: Run a read-only acceptance review when the user asks whether a feature or pull request is complete, safe, tested, maintainable, documented, and ready to accept.
+argument-hint: "<PR number or feature name> [focus: product|safety|quality|maintainability|documentation]"
+disallowed-tools: Edit, Write, NotebookEdit
 ---
 
 # Feature Review
@@ -9,8 +11,18 @@ Run a read-only feature acceptance review. You are the acceptance lead: you
 gather context, fan out one reviewer per focus area, and consolidate their
 findings into a verdict.
 
-This review is **read-only**. Do not modify files, mutate git state, apply
-fixes, or post PR comments. The only output is the report.
+Run the lead role in the main conversation. Delegate only leaf passes.
+
+<HARD-GATE>
+Read-only review. Use shell and git only for inspection. Never modify files,
+mutate git or remote state, apply fixes, or post comments or reviews.
+Deliver the report in chat.
+</HARD-GATE>
+
+Use standard mode by default. For an explicit deep, thorough, comprehensive
+or “workflow mode” request, use deep mode. Separate the mode request from
+the scope arguments. Before starting, explain that a full deep run can use
+roughly 10–20 agents, depending on how much verification is needed.
 
 ## Arguments
 
@@ -27,10 +39,8 @@ Arguments are free text after the skill mention:
 
 ## GitHub Access
 
-Prefer an installed GitHub connector for PR metadata and diffs when
-available. Use `gh` when connector coverage is insufficient. Reads only:
-`gh pr view` and `gh pr diff` are expected; commands that post or change PR
-state are forbidden.
+Prefer an available GitHub integration for PR metadata and diffs. Use
+`gh` when coverage is insufficient. Only read operations are allowed.
 
 ## Workflow
 
@@ -48,8 +58,8 @@ state are forbidden.
 ### 2. Gather feature context
 
 **PR mode:** fetch the PR title, body, base/head refs, changed-file list,
-and full diff (connector reads, or `gh pr view <N>`, `gh pr view <N> --json
-files`, and `gh pr diff <N>`).
+and full diff (integration reads, or `gh pr view <N>`, `gh pr view <N> --json
+title,body,baseRefName,headRefName,files,additions,deletions,changedFiles`, and `gh pr diff <N>`).
 
 **Feature mode:** locate directories matching the feature name, search for
 references to it across source files, and build a file list including test
@@ -63,7 +73,7 @@ Assemble the block the role briefs expect:
 ```
 [REVIEW CONTEXT]
 - Review mode: PR | Feature
-- PR access: <prefer an installed GitHub connector; use gh when connector coverage is insufficient>
+- PR access: <prefer an available GitHub integration; use gh when integration coverage is insufficient>
 - Subject: <PR number and title, or feature name>
 - Project type: <language, framework, architecture style>
 - Description: <PR body or feature purpose summary>
@@ -74,8 +84,9 @@ Assemble the block the role briefs expect:
 - Statistics: <PR: additions/deletions/files changed; feature: total files, lines, test count>
 ```
 
-Confirm the scope with the user before dispatching if anything about the
-subject or file list is uncertain.
+Confirm the scope with the user before dispatching if the subject or file list is
+uncertain or the review is unusually costly. For unattended runs, state
+scope assumptions and stop if the subject cannot be resolved.
 
 ### 4. Fan out reviewers in parallel
 
@@ -87,32 +98,41 @@ The role briefs live beside this file — one per focus area:
 - `<skill-dir>/roles/maintainability-reviewer.md`
 - `<skill-dir>/roles/documentation-reviewer.md`
 
-Use the native subagent tools: call `spawn_agent` once per selected focus
-area, then collect every reviewer with the subagent wait tool
-(`wait_agent`). Five reviewers fit within the default concurrent-thread
-limit. Each spawn prompt must contain:
+Spawn one subagent per selected focus area in parallel within the runtime's
+thread and depth limits. Queue additional passes until a slot opens. Give
+each the complete matching brief, the filled `[REVIEW CONTEXT]`
+and the read-only gate above. Forbid further delegation.
+In standard mode collect each role's Markdown report.
 
-1. The absolute path of that reviewer's role file, with the instruction to
-   read it and follow it as its complete brief. The role briefs are
-   self-contained prompts — they carry their own read-only gate, output
-   format, and severity scale.
-2. The `[REVIEW CONTEXT]` block from step 3, which fills the role brief's
-   `[REVIEW CONTEXT]` placeholder.
-3. A restatement of the constraints: the reviewer is read-only, must not
-   post to the PR, and must not spawn further agents.
+**Deep mode.** Include [the findings schema](findings-schema.md) in each
+prompt. It replaces the brief's output format. Validate each complete return
+as it arrives and retain all fields through consolidation, including
+`checked_clean`. Repeat malformed or incomplete passes inline.
 
-**Fallback:** if subagent spawning is unavailable, blocked, or declined,
-run the same role briefs yourself, sequentially, with identical inputs and
-output contract. State in the final report which mode was used.
+As valid reports arrive, queue findings marked `needs_verification: true` and
+every blocker, even if it was incorrectly left unmarked. Group duplicate
+or closely related claims that can be checked against the same evidence.
+Spawn one verifier per group, independent of the original reviewers. Reuse a completed check for a duplicate only if the
+conclusion covers that claim. Give verifiers the review context, claims,
+schema and this gate verbatim.
 
-**Partial fan-out:** treat each role independently. If some spawns succeed
-and others are rejected — a concurrency limit, a declined approval, a
-worker that dies without returning — do not abandon the run and do not
-silently drop the missing roles. Wait for the ones that launched, then run
-every role that did not return inline, sequentially. Every selected role
-must produce findings from exactly one of the two paths before you
-consolidate. Name any role that fell back in the final report; a missing
-safety pass that nobody mentions reads as a clean safety result.
+```text
+<HARD-GATE>
+Use shell and git only for read-only inspection. Never modify files,
+mutate git state, change GitHub or the PR, or spawn further agents.
+</HARD-GATE>
+```
+
+Ask each verifier to try to refute every assigned claim and return a
+separate conclusion with file and line references for each. Keep the
+severity if the claim stands. Record any downgrade and its reason as the
+schema directs. Preserve disputed findings in the report.
+
+**Fallback for both modes.** Wait for all launched passes. If delegation is
+unavailable, blocked or declined, or a pass fails, perform each missing
+review or verification sequentially inline with the same inputs and rules.
+Count each result once. Report the execution mode and any inline fallbacks.
+Distinguish incomplete coverage from a clean result.
 
 ### 5. Consolidate
 
@@ -135,7 +155,7 @@ safety pass that nobody mentions reads as a clean safety result.
 
 ## Verdict
 
-End the report with one of:
+Choose exactly one verdict and place it at the end of the report.
 
 - **ACCEPT** — feature is ready as-is.
 - **ACCEPT WITH CONDITIONS** — acceptable if specific, enumerated
@@ -153,8 +173,6 @@ of each reviewer's findings, including rationale and file references.
 
 ## Summary
 <2-3 sentence overview of what was reviewed and the verdict>
-
-## Verdict: <ACCEPT | ACCEPT WITH CONDITIONS | REQUEST CHANGES>
 
 ### Blockers
 <numbered list with description and rationale, or "None">
@@ -184,4 +202,7 @@ of each reviewer's findings, including rationale and file references.
 
 ### Documentation
 <findings, or "not selected">
+
+## Verdict: <ACCEPT | ACCEPT WITH CONDITIONS | REQUEST CHANGES>
+<conditions or blockers, if applicable>
 ```

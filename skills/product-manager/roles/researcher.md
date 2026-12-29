@@ -19,8 +19,11 @@ The orchestrator fills this block before dispatch:
 
 ## Conduct
 
-- Read-only: do not modify files, commit, or push.
-- Do not spawn further agents. You are a leaf worker.
+<HARD-GATE>
+Use shell and git only for read-only inspection. Never modify files,
+mutate git state, change external services, or spawn further agents.
+</HARD-GATE>
+
 - Prefer primary sources for pricing, positioning, docs, install instructions, and official marketplaces.
 - Use forums and social sources for pain-point evidence.
 - Follow only the domain brief that matches your assigned research domain.

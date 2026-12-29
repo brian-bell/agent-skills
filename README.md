@@ -28,12 +28,18 @@ The root `skills/` directory contains:
   review.
 - [`docs`](skills/docs/SKILL.md) - Refresh project documentation from source
   truth.
+- [`feature-review`](skills/feature-review/SKILL.md) - Assess a feature or PR
+  for acceptance and report a verdict.
+- [`go-review`](skills/go-review/SKILL.md) - Review production Go code for
+  structure, error handling, style, and security.
 - [`grill-me`](skills/grill-me/SKILL.md) - Interview relentlessly about a plan
   or design until decisions are resolved.
 - [`improve-codebase-architecture`](skills/improve-codebase-architecture/SKILL.md) -
   Find architectural deepening and refactoring opportunities.
 - [`improve-docs`](skills/improve-docs/SKILL.md) - Trim, consolidate, and
   strengthen project documentation.
+- [`product-manager`](skills/product-manager/SKILL.md) - Research an
+  application's market and recommend features and distribution strategies.
 - [`review-loop`](skills/review-loop/SKILL.md) - Iterate through worker and
   reviewer quality loops.
 - [`ship`](skills/ship/SKILL.md) - Commit, push, and open or reuse a pull
