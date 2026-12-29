@@ -1,6 +1,8 @@
 ---
 name: go-review
-description: Run a read-only Go code review across structure, error handling, style, and security. Usage - $go-review [path] [focus]. Examples - $go-review, $go-review ./cmd/server, $go-review . security, $go-review ./pkg error,style
+description: Run a read-only Go code review when the user wants production Go files assessed for structure, error handling, style, or security.
+argument-hint: "[path] [focus: structure|error|style|security]"
+disallowed-tools: Edit, Write, NotebookEdit
 ---
 
 # Go Review
@@ -9,8 +11,18 @@ Run a read-only Go code review for production source files. You are the review
 orchestrator: you scope the review, fan out one reviewer per focus area, and
 consolidate their findings into a single prioritized report.
 
-This review is **read-only**. Do not modify files, stage changes, apply fixes,
-or mutate git state. The only output is the report.
+Run the lead role in the main conversation. Delegate only leaf passes.
+
+<HARD-GATE>
+Read-only review. Use shell and git only for inspection. Never modify files,
+mutate git or remote state, apply fixes, or post comments or reviews.
+Deliver the report in chat.
+</HARD-GATE>
+
+Use standard mode by default. For an explicit deep, thorough, comprehensive
+or “workflow mode” request, use deep mode. Separate the mode request from
+the scope arguments. Before starting, explain that a full deep run can use
+roughly 8–15 agents, depending on how much verification is needed.
 
 ## Arguments
 
@@ -54,32 +66,41 @@ The role briefs live beside this file — one per focus area:
 - `<skill-dir>/roles/style-reviewer.md`
 - `<skill-dir>/roles/security-reviewer.md`
 
-Use the native subagent tools: call `spawn_agent` once per selected focus area,
-then collect every reviewer with the subagent wait tool (`wait_agent`). Four
-reviewers fit within the default concurrent-thread limit. Each spawn prompt
-must contain:
+Spawn one subagent per selected focus area in parallel within the runtime's
+thread and depth limits. Queue additional passes until a slot opens. Give
+each the complete matching brief, the filled `[REVIEW CONTEXT]`
+and the read-only gate above. Forbid further delegation.
+In standard mode collect each role's Markdown report.
 
-1. The absolute path of that reviewer's role file, with the instruction to read
-   it and follow it as its complete brief. The role files are self-contained
-   prompts — they carry their own read-only gate, output format, and severity
-   scale.
-2. The `[REVIEW CONTEXT]` block from step 2, which fills the role file's
-   `[REVIEW CONTEXT]` placeholder.
-3. A restatement of the constraints: the reviewer is read-only and must not
-   spawn further agents.
+**Deep mode.** Include [the findings schema](findings-schema.md) in each
+prompt. It replaces the brief's output format. Validate each complete return
+as it arrives and retain all fields through consolidation, including
+`checked_clean`. Repeat malformed or incomplete passes inline.
 
-**Fallback:** if subagent spawning is unavailable, blocked, or declined, run
-the same role briefs yourself, sequentially, with identical inputs and output
-contract. State in the final report which mode was used.
+As valid reports arrive, queue findings marked `needs_verification: true`.
+Group duplicate or closely related claims that can be checked against
+the same evidence. Spawn one verifier per group, independent of the
+original reviewers. Reuse a completed check for a duplicate only if the
+conclusion covers that claim. Give verifiers the review context, claims,
+schema and this gate verbatim.
 
-**Partial fan-out:** treat each role independently. If some spawns succeed and
-others are rejected — a concurrency limit, a declined approval, a worker that
-dies without returning — do not abandon the run and do not silently drop the
-missing roles. Wait for the ones that launched, then run every role that did
-not return inline, sequentially. Every selected role must produce findings from
-exactly one of the two paths before you consolidate. Name any role that fell
-back in the final report; a missing security pass that nobody mentions reads as
-a clean security result.
+```text
+<HARD-GATE>
+Use shell and git only for read-only inspection. Never modify files,
+mutate git state, change GitHub or the PR, or spawn further agents.
+</HARD-GATE>
+```
+
+Ask each verifier to try to refute every assigned claim and return a
+separate conclusion with file and line references for each. Keep the
+severity if the claim stands. Record any downgrade and its reason as the
+schema directs. Preserve disputed findings in the report.
+
+**Fallback for both modes.** Wait for all launched passes. If delegation is
+unavailable, blocked or declined, or a pass fails, perform each missing
+review or verification sequentially inline with the same inputs and rules.
+Count each result once. Report the execution mode and any inline fallbacks.
+Distinguish incomplete coverage from a clean result.
 
 ### 4. Consolidate
 
@@ -88,7 +109,7 @@ a clean security result.
 - Map each finding onto a priority tier.
 - Keep concrete `file/path.go:LINE` references. A finding without a location is
   not actionable — either locate it or drop it.
-- Prefer fewer high-signal items over exhaustive noise.
+- Omit noise while retaining any verification downgrades and reasons.
 - If a selected role produced no findings, say so briefly rather than omitting
   it — a silent omission reads as "clean" when it may mean "did not run".
 

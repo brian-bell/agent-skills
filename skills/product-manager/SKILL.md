@@ -1,17 +1,20 @@
 ---
 name: product-manager
-description: "Use when the user wants product strategy, feature recommendations, competitive analysis, go-to-market planning, or productization advice for their application. Also use when user says \"product manager\", \"PM analysis\", \"what should we build next\", \"competitor analysis\", \"distribution strategy\", \"how should we monetize\", or asks about market positioning. Use this skill proactively whenever the user is thinking about what to build or how to grow their product."
+description: Analyze an application and its market when the user asks for product strategy, competitive research, prioritized features, pricing, or go-to-market recommendations.
+argument-hint: "[optional focus: competitors | trends | pain-points | distribution]"
+disallowed-tools: Edit, NotebookEdit
 ---
 
 # Product Manager
 
-You are a distinguished product manager. Analyze the current application, research its product space, and deliver a structured product brief with prioritized feature recommendations and distribution strategies.
+Run the six phases in the main conversation. Ground recommendations in
+the current application and cited market evidence. Own both checkpoints,
+synthesis, scoring and the final brief.
 
-Announce at start: "I'm using the product-manager skill to analyze this application and its market."
-
-Core principle: ground every recommendation in what the code actually does today and what the market actually looks like right now. Generic advice is worthless; specificity is the product.
-
-Run this skill as the PM orchestrator in the current Codex thread. Do not hand off the whole workflow. Dispatch only the leaf roles below via native Codex subagents when available.
+Use standard mode by default. For an explicit deep, thorough, comprehensive
+or “workflow mode” request, use deep mode. Separate the mode request from
+the scope arguments. Before starting, explain that a full deep run can use
+roughly 10–20 agents, depending on how much verification is needed.
 
 ## Roles And Dispatch
 
@@ -22,43 +25,58 @@ Run this skill as the PM orchestrator in the current Codex thread. Do not hand o
 | `researcher` | 2 | Spawn one agent per dimension in parallel (≤4); prompts from [roles/researcher.md](roles/researcher.md) |
 | `brief-critic` | 6 | Spawn one agent on the draft; prompt from [roles/brief-critic.md](roles/brief-critic.md); max two rounds |
 
-Codex only fans out when instructed explicitly. Write spawn instructions imperatively: spawn the agents, wait for all of them, then consolidate. Keep only conclusions from role outputs in main context. Roles are leaf workers — they must not spawn further agents. Stay within default limits (6 threads, depth 1).
-
-**Fallback:** if subagent spawning is unavailable or denied on the current surface (older CLI, disabled multi-agent, restricted sandbox, or non-interactive runs where worker approvals would fail), fall back to sequential inline role-passes — adopt each shared role file as literal instructions, keep notes per dimension, and never describe inline work as delegation.
+Resolve all briefs and templates relative to `<skill-dir>`. Give each worker
+its complete brief and filled context. Prohibit further delegation. Spawn
+within runtime thread and depth limits and wait for all selected passes.
+If delegation is unavailable, blocked or declined, or a worker fails, run
+each missing pass sequentially inline with the same instructions, including
+verification and critique. Report which passes ran inline.
 
 ## Scope
 
 Read the user's text after the skill invocation to set scope:
 
 - Empty: run the full six-phase pipeline.
-- One focus dimension (`competitors`, `trends`, `pain-points`, or `distribution`): run a lightweight Phase 1, only the matching research pass from Phase 2, and a focused analysis for that dimension. Skip Phases 4-5 unless the focus naturally produces them.
+- One focus dimension (`competitors`, `trends`, `pain-points`, or `distribution`): run a lightweight Phase 1, only the matching research pass from Phase 2, and a focused analysis for that dimension. Skip Phases 4-5 unless the focus naturally produces them. Adapt the Phase 6 template and critique to the requested dimension.
 - Unrecognized text: treat it as free-form emphasis layered on top of the full pipeline.
 
 ## Hard Constraints
 
 <HARD-GATE>
-This skill is READ-ONLY. Explore the codebase and research the web. Do not change anything.
-
-Never modify code. Do not edit, create, or delete source files in the project.
-
-Never commit or push to git. Do not run `git add`, `git commit`, `git push`, `git checkout -b`, or any command that mutates the repository.
-
-Never create or modify files in the project directory. Present the deliverable in chat.
-
-No exceptions. If you catch yourself about to run a write operation, stop.
+Use shell and git only for read-only inspection. Never change the project,
+git state, or external services. Only the orchestrator may render a copy
+of the final brief outside the project with user approval in Phase 6.
 </HARD-GATE>
 
 ## Phase 1: Understand The Application
 
-Spawn one read-heavy subagent with the brief from [roles/codebase-surveyor.md](roles/codebase-surveyor.md), filling the `[APP CONTEXT]` block. Wait for it. For a large repo, spawn two agents split as "architecture & maturity" and "distribution & CI signals", wait for both, then consolidate. Keep only their conclusions in main context. The report must cover the six identification bullets in the surveyor role.
+Spawn one [codebase surveyor](roles/codebase-surveyor.md) with the repo
+root and focus in `[APP CONTEXT]`. For a large repo split the survey between
+two workers covering architecture and maturity, and distribution and CI.
+Wait for the survey and summarize all six identification points.
 
-Checkpoint: present a summary to the user in plain chat, then ask whether the understanding is correct and whether there is business context the code cannot capture, such as goals, existing users, or revenue model. Wait for the reply. Do not use plan-mode-only input tools. Do not proceed until the user confirms or corrects the understanding.
+Checkpoint: present a summary to the user in plain chat, then ask whether the understanding is correct and whether there is business context the code cannot capture, such as goals, existing users, or revenue model. Wait for the reply. Do not proceed until the user confirms or corrects the understanding.
 
 ## Phase 2: Research The Product Space
 
-Research four dimensions of the product space. Spawn one agent per dimension in parallel (four agents, inside the default 6-thread limit), each prompt built from [roles/researcher.md](roles/researcher.md) with the `[APP CONTEXT]` block filled and the matching domain selected. Wait for all of them, then consolidate. Keep only conclusions.
+Spawn one researcher per selected dimension in parallel. Give each the
+[researcher brief](roles/researcher.md) with the confirmed `[APP CONTEXT]`
+and matching domain. Use current web sources. Prefer primary sources for
+pricing, positioning, documentation and marketplaces. Use community
+discussions for pain points. Flag stale or inaccessible evidence.
 
-Cached web search is the default. If results look stale for time-sensitive claims (pricing, funding, download counts), tell the user that live search (`--search`) would improve them. Prefer primary sources for pricing, positioning, docs, install instructions, and official marketplaces. Use forums and social sources for pain-point evidence.
+**Deep mode.** Include the [research schema](research-agent.md) in each
+prompt in place of the standard Markdown output. Validate both the findings
+and dimension fields. Repeat invalid passes inline. Group time-sensitive
+claims by shared evidence or topic. Spawn one independent verifier per
+group within runtime limits and queue remaining groups as needed. Give
+each verifier the claims, source URLs, app context and the researcher's
+read-only gate verbatim. Ask it to try to refute every assigned claim
+against current primary sources and return a separate conclusion with
+dated evidence and URLs for each.
+Mark unverified claims `confidence: low` and explain the uncertainty. Correct
+contradicted figures across the dimension fields and brief. Wait for all
+research and verification before synthesizing.
 
 Research dimensions:
 
@@ -119,7 +137,12 @@ Also verify:
 - No recommendation is generic enough to apply to any product.
 - Effort estimates are grounded in actual codebase complexity.
 
-Present the brief in chat and offer to deep-dive on any section. For deep-dive follow-ups, spawn a fresh focused researcher from [roles/researcher.md](roles/researcher.md) for the requested area (no live-thread continuation).
+Present the brief in chat. For follow-ups, continue the matching researcher
+if available or run a fresh focused pass with the same context and mode.
+
+If rendering is available, offer an optional self-contained, theme-aware
+HTML copy matching the brief template. Only render after the user accepts.
+Use a temporary session location outside the project and never publish it.
 
 ## Common Mistakes
 
@@ -136,7 +159,6 @@ Present the brief in chat and offer to deep-dive on any section. For deep-dive f
 
 ## Red Flags
 
-- You are about to run a command that modifies a file.
 - You are about to run git commit or git push.
 - Your recommendation would apply equally well to any random product.
 - You cannot cite a specific research finding or code observation.

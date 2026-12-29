@@ -19,8 +19,11 @@ The orchestrator fills this block before dispatch:
 
 ## Conduct
 
-- Read-only: do not modify files, commit, or push.
-- Do not spawn further agents. You are a leaf worker.
+<HARD-GATE>
+Use shell and git only for read-only inspection. Never modify files,
+mutate git state, change external services, or spawn further agents.
+</HARD-GATE>
+
 - Judge only what is in the draft plus the provided app context.
 - Prefer concrete, actionable findings over vague style notes.
 

@@ -30,9 +30,12 @@ The root common catalog contains these names:
 - `autofix`
 - `autoreview`
 - `docs`
+- `feature-review`
+- `go-review`
 - `grill-me`
 - `improve-codebase-architecture`
 - `improve-docs`
+- `product-manager`
 - `review-loop`
 - `ship`
 - `system-map`
@@ -41,12 +44,8 @@ The root common catalog contains these names:
 - `unslop`
 - `vertical-slices`
 
-Both experimental runtime catalogs contain these names:
-
-- `feature-review`
-- `go-review`
-- `product-manager`
-- `review-gate`
+Both experimental catalogs contain `review-gate`, which requires an
+authenticated Codex CLI in either runtime.
 
 The experimental Claude Code catalog also contains these Claude Code-only
 names, which have no Codex edition:

@@ -36,17 +36,13 @@ npx skills add https://github.com/brian-bell/agent-skills/tree/main/catalogs/exp
   -g -a claude-code --copy --skill '*' -y
 ```
 
-The names shared by both experimental catalogs have runtime-specific
-instructions. `--copy` keeps their installed editions independent.
+The two `review-gate` editions have runtime-specific instructions.
+`--copy` keeps their installations independent.
 
 ## Inventory
 
-Both experimental catalogs contain:
-
-- `feature-review`
-- `go-review`
-- `product-manager`
-- `review-gate`
+Both experimental catalogs contain `review-gate`, which requires an
+authenticated Codex CLI in either runtime.
 
 The experimental Claude Code catalog also contains `code-review-loop`, which
 runs Claude Code's built-in `/code-review` in a verify-and-fix loop until a

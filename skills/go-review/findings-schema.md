@@ -1,6 +1,6 @@
 # Findings Schema — Workflow Mode Addendum
 
-The role briefs and their checklists live in [roles/](roles/). This file is Claude-only: use it when the review runs in **workflow mode**, so each role's `agent()` call returns schema-validated JSON instead of markdown, and the verification stage has something structured to argue with.
+In deep mode, use the [role briefs](roles/) for the work and this JSON format for the return. Choose one value from each list of alternatives. Use native structured output when available. Otherwise parse and check the fields, types and allowed values before accepting each result.
 
 Findings marked `needs_verification: true` feed the adversarial pass.
 
