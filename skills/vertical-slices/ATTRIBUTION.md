@@ -1,6 +1,6 @@
 # Attribution
 
-`slice-issues` is adapted in substantial part from Matt Pocock's `to-tickets`
+`vertical-slices` is adapted in substantial part from Matt Pocock's `to-tickets`
 skill.
 
 - Upstream: https://github.com/mattpocock/skills
