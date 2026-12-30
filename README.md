@@ -42,17 +42,11 @@ The root `skills/` directory contains:
   application's market and recommend features and distribution strategies.
 - [`review-loop`](skills/review-loop/SKILL.md) - Iterate through worker and
   reviewer quality loops.
-- [`ship`](skills/ship/SKILL.md) - Commit, push, and open or reuse a pull
-  request.
 - [`system-map`](skills/system-map/SKILL.md) - Build an interactive isometric
   system map of a repository as a published HTML artifact. Written for Claude
   Code; see `AGENTS.md` for the exception.
-- [`tdd`](skills/tdd/SKILL.md) - Develop through red, green, and refactor
-  loops.
 - [`tui-design`](skills/tui-design/SKILL.md) - Iterate a terminal UI toward a
   visual prototype via tmux capture-pane loops.
-- [`unslop`](skills/unslop/SKILL.md) - Cut AI tells from writing and add human
-  voice.
 - [`vertical-slices`](skills/vertical-slices/SKILL.md) - Break work into small,
   independently verifiable slices and identify dependencies.
 

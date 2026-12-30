@@ -150,4 +150,4 @@ Changes left uncommitted in: <files touched by the loop>
 ```
 
 List pre-existing uncommitted changes apart from the loop's own changes. When
-the user wants to commit, suggest running the *ship* skill.
+the user wants to commit, offer to commit the changes.

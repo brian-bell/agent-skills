@@ -138,7 +138,7 @@ Keep evidence and action concise but complete; do not collapse them into table c
 Fix every `accepted` P0, P1, and P2 finding in the current PR checkout.
 
 - Treat each review thread as its scope boundary. Fix the requested issue and directly related sibling instances; avoid drive-by refactors.
-- Run the *tdd* skill for code changes when practical.
+- For code changes, write a focused failing test or reproduction first when practical, make it pass, then refactor.
 - If a test-first path is not practical, record why and use the narrowest validation that proves the comment is addressed.
 - Ask the user instead of guessing when the requested behavior is ambiguous, stale, or conflicts with existing requirements.
 - Stop before shipping if an auto-fixable finding requires product judgment, broad redesign, or unrelated cleanup; report the blocker and continue with the remaining auto-fixable findings only when they are independent.
@@ -148,7 +148,7 @@ Fix every `accepted` P0, P1, and P2 finding in the current PR checkout.
 - Run focused tests, linters, typechecks, or builds that cover the aggregate change.
 - Fix what those checks surface and rerun them until they pass.
 - Do not ship with failing required checks unless the user explicitly overrides.
-- Run the *ship* skill once to commit and push the aggregate fix to the PR branch. Do not create a new PR. Do not rewrite the existing PR title or description unless the user asks.
+- Commit and push the aggregate fix to the existing PR branch. Do not create a new PR. Do not rewrite the existing PR title or description unless the user asks.
 - Keep commit messages specific to the review-driven fixes.
 
 ### 7. Reply To And Resolve Fixed Threads
@@ -183,7 +183,7 @@ Use comment mode when `--comment` is provided.
 ### 3. Implement The Fix
 
 - Treat the GitHub comment as the scope boundary. Fix the requested issue and directly related sibling instances; avoid drive-by refactors.
-- Run the *tdd* skill for code changes when practical: write one focused failing test or reproduction first, make it pass, then refactor.
+- For code changes, write one focused failing test or reproduction first when practical, make it pass, then refactor.
 - If a test-first path is not practical, record why and use the narrowest validation that proves the comment is addressed.
 - Ask the user instead of guessing when the requested behavior is ambiguous, stale, or conflicts with existing requirements.
 
@@ -194,9 +194,9 @@ Use comment mode when `--comment` is provided.
 
 ### 5. Ship To The Existing PR
 
-- Run the *ship* skill to commit and push the fix to the PR branch. Do not create a new PR for an autofix comment, and do not edit the existing PR title or description unless the user asks.
+- Commit and push the fix to the existing PR branch. Do not create a new PR for an autofix comment, and do not edit the existing PR title or description unless the user asks.
 - Keep the commit message specific to the comment-driven fix.
-- If the *ship* workflow requires a PR comment for newly pushed commits, make the original comment or thread reply carry that detailed update when possible rather than posting duplicate status comments.
+- Use the original comment or thread reply to explain the pushed fix and verification rather than posting duplicate status comments.
 
 ### 6. Reply To And Resolve The Thread
 
