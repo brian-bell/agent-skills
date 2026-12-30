@@ -37,11 +37,8 @@ The root common catalog contains these names:
 - `improve-docs`
 - `product-manager`
 - `review-loop`
-- `ship`
 - `system-map`
-- `tdd`
 - `tui-design`
-- `unslop`
 - `vertical-slices`
 
 Both experimental catalogs contain `review-gate`, which requires an
